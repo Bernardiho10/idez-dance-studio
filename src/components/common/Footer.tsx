@@ -1,108 +1,170 @@
 import React from 'react';
-import { Phone, Mail, MapPin, Instagram, Youtube, Heart, ShieldCheck } from 'lucide-react';
-import { TERMS_AND_CONDITIONS } from '../../data/rateCards';
+import { Phone, Mail, MapPin, Instagram, Youtube, ShieldCheck, RotateCcw } from 'lucide-react';
 
 interface FooterProps {
   onOpenTerms: () => void;
+  onReplayIntro?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onOpenTerms }) => {
+export const Footer: React.FC<FooterProps> = ({ onOpenTerms, onReplayIntro }) => {
   return (
-    <footer className="bg-brand-darker border-t border-white/10 text-slate-400 text-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <footer className="bg-[#040306] border-t border-white/[0.08] text-zinc-400 text-sm">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          
-          {/* Brand Col */}
+          {/* Official Brand Column */}
           <div className="space-y-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-full bg-brand-crimson flex items-center justify-center font-bold text-white">
-                <span>iDez</span>
+            <div className="flex items-center gap-3">
+              <img
+                src="/media/brand/idez-logo.png"
+                alt="iDez Entertainment"
+                className="w-11 h-11 rounded-full object-contain ring-1 ring-champagne-400/25"
+              />
+              <div>
+                <span className="font-luxury text-lg font-bold text-[#f8f4ee] tracking-[0.12em] block leading-none">
+                  iDez
+                </span>
+                <span className="text-[10px] text-champagne-300/80 uppercase tracking-[0.22em] block mt-1">
+                  Entertainment
+                </span>
               </div>
-              <span className="text-xl font-bold text-white tracking-tight">
-                iDez <span className="text-brand-crimson font-light">Entertainment</span>
-              </span>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Luxury dance and entertainment company in Abuja, Nigeria. Creating unforgettable visual spectacles through movement, costume, culture, creativity, and audience engagement.
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              Luxury dance and entertainment company in Abuja, Nigeria. Creating unforgettable
+              visual spectacles through movement, costume, culture, creativity, and audience
+              engagement.
             </p>
-            <div className="pt-2 flex items-center space-x-3 text-slate-400">
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" className="p-2 rounded-full bg-white/5 hover:text-brand-crimson hover:bg-white/10 transition-colors">
+            <div className="pt-1 flex items-center gap-2.5">
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noreferrer"
+                className="p-2 rounded-full bg-white/[0.05] hover:text-[#ed1b35] hover:bg-white/10 transition-colors"
+                aria-label="Instagram"
+              >
                 <Instagram className="w-4 h-4" />
               </a>
-              <a href="https://youtube.com" target="_blank" rel="noreferrer" className="p-2 rounded-full bg-white/5 hover:text-brand-crimson hover:bg-white/10 transition-colors">
+              <a
+                href="https://youtube.com"
+                target="_blank"
+                rel="noreferrer"
+                className="p-2 rounded-full bg-white/[0.05] hover:text-[#ed1b35] hover:bg-white/10 transition-colors"
+                aria-label="YouTube"
+              >
                 <Youtube className="w-4 h-4" />
               </a>
+              {onReplayIntro && (
+                <button
+                  onClick={onReplayIntro}
+                  className="ml-auto px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-[11px] font-mono text-champagne-200 flex items-center gap-1.5 transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Replay Intro</span>
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Rate Card Pillars */}
+          {/* Signature Productions */}
           <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-white tracking-wider uppercase">Our Experiences</h4>
+            <h4 className="text-xs font-mono font-semibold text-[#f8f4ee] tracking-[0.18em] uppercase">
+              Signature Shows
+            </h4>
             <ul className="space-y-2 text-xs">
-              <li><a href="#services" className="hover:text-white transition-colors">Corporate Performance (From ₦1.5M)</a></li>
-              <li><a href="#services" className="hover:text-white transition-colors">Brand-Themed Production (From ₦2.5M)</a></li>
-              <li><a href="#services" className="hover:text-white transition-colors">Signature Wedding Package (From ₦1.5M)</a></li>
-              <li><a href="#services" className="hover:text-white transition-colors">Couple's First Dance (From ₦300k)</a></li>
-              <li><a href="#services" className="hover:text-white transition-colors">Troupe & Carnival Performers (From ₦1M)</a></li>
-              <li><a href="#services" className="hover:text-white transition-colors">Private Dance Coaching (From ₦50k/hr)</a></li>
+              <li>
+                <a href="#signature-shows" className="hover:text-champagne-200 transition-colors">
+                  Grand Entourage for Couples Entrance
+                </a>
+              </li>
+              <li>
+                <a href="#signature-shows" className="hover:text-champagne-200 transition-colors">
+                  Mamma Mia Storyline Dance
+                </a>
+              </li>
+              <li>
+                <a href="#signature-shows" className="hover:text-champagne-200 transition-colors">
+                  Wedding Afterparty Performance
+                </a>
+              </li>
+              <li>
+                <a href="#signature-shows" className="hover:text-champagne-200 transition-colors">
+                  Aerial Hoop Performance
+                </a>
+              </li>
+              <li>
+                <a href="#services" className="hover:text-champagne-200 transition-colors">
+                  Corporate Productions (From ₦1.5M)
+                </a>
+              </li>
+              <li>
+                <a href="#services" className="hover:text-champagne-200 transition-colors">
+                  Private Dance Training (From ₦50k/hr)
+                </a>
+              </li>
             </ul>
           </div>
 
           {/* Official Terms Summary */}
           <div className="space-y-3">
-            <div className="flex items-center space-x-2 text-brand-gold">
+            <div className="flex items-center gap-2 text-champagne-300">
               <ShieldCheck className="w-4 h-4" />
-              <h4 className="text-sm font-semibold text-white tracking-wider uppercase">Official Terms</h4>
+              <h4 className="text-xs font-mono font-semibold text-[#f8f4ee] tracking-[0.18em] uppercase">
+                Official Terms
+              </h4>
             </div>
-            <div className="space-y-2 text-xs text-slate-400 bg-white/5 p-3 rounded-lg border border-white/5">
-              <p><strong className="text-slate-200">Deposit:</strong> 70% non-refundable deposit locks the date.</p>
-              <p><strong className="text-slate-200">Balance:</strong> Payable before event day.</p>
-              <p><strong className="text-slate-200">Outside Abuja:</strong> Travel & accommodation billed separately.</p>
-              <p><strong className="text-slate-200">Within 7 Days:</strong> 20%–50% rush delivery fee applies.</p>
-              <button 
+            <div className="space-y-2 text-xs text-zinc-400 bg-white/[0.03] p-3.5 rounded-xl border border-white/[0.06]">
+              <p>
+                <strong className="text-zinc-200">Deposit:</strong> 70% non-refundable deposit
+                required.
+              </p>
+              <p>
+                <strong className="text-zinc-200">Balance:</strong> Payable before event date.
+              </p>
+              <p>
+                <strong className="text-zinc-200">Outside Abuja:</strong> Travel & logistics billed
+                separately.
+              </p>
+              <p>
+                <strong className="text-zinc-200">Within 7 Days:</strong> 20–50% rush fee applies.
+              </p>
+              <button
                 onClick={onOpenTerms}
-                className="text-brand-crimson hover:underline font-medium block pt-1"
+                className="text-champagne-300 hover:underline font-medium block pt-1"
               >
-                Read full terms & conditions &rarr;
+                Read full terms &rarr;
               </button>
             </div>
           </div>
 
-          {/* Contact in Abuja */}
+          {/* Studio Contact */}
           <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-white tracking-wider uppercase">Studio & Bookings</h4>
-            <ul className="space-y-2.5 text-xs text-slate-400">
-              <li className="flex items-start space-x-2">
-                <MapPin className="w-4 h-4 text-brand-crimson shrink-0 mt-0.5" />
+            <h4 className="text-xs font-mono font-semibold text-[#f8f4ee] tracking-[0.18em] uppercase">
+              Studio & Bookings
+            </h4>
+            <ul className="space-y-2.5 text-xs text-zinc-400">
+              <li className="flex items-start gap-2">
+                <MapPin className="w-4 h-4 text-[#ed1b35] shrink-0 mt-0.5" />
                 <span>Abuja, Federal Capital Territory, Nigeria</span>
               </li>
-              <li className="flex items-center space-x-2">
-                <Phone className="w-4 h-4 text-brand-crimson shrink-0" />
-                <span>+234 (0) 803 000 0000 / Book Online</span>
+              <li className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-[#ed1b35] shrink-0" />
+                <span>Book directly online for instant slot confirmation</span>
               </li>
-              <li className="flex items-center space-x-2">
-                <Mail className="w-4 h-4 text-brand-crimson shrink-0" />
+              <li className="flex items-center gap-2">
+                <Mail className="w-4 h-4 text-[#ed1b35] shrink-0" />
                 <span>bookings@idez-entertainment.com</span>
               </li>
             </ul>
-            <div className="pt-2">
-              <span className="inline-block px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-medium">
-                Calendar Slots Open for 2026/2027
-              </span>
-            </div>
           </div>
-
         </div>
 
-        {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
-          <p>&copy; {new Date().getFullYear()} iDez Entertainment. All rights reserved. Strictly adhering to official rate cards.</p>
-          <div className="flex items-center space-x-4">
-            <button onClick={onOpenTerms} className="hover:text-white transition-colors">Terms & Policy</button>
-            <span>&bull;</span>
-            <span className="flex items-center gap-1 text-slate-400">
-              Made with <Heart className="w-3.5 h-3.5 text-brand-crimson fill-brand-crimson inline" /> in Abuja
-            </span>
+        <div className="mt-12 pt-8 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-4">
+          <p>&copy; {new Date().getFullYear()} iDez Entertainment. All rights reserved.</p>
+          <div className="flex items-center gap-4">
+            <button onClick={onOpenTerms} className="hover:text-zinc-200 transition-colors">
+              Terms & Policy
+            </button>
+            <span>&middot;</span>
+            <span>Abuja, Nigeria</span>
           </div>
         </div>
       </div>

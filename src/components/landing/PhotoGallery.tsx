@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { PHOTO_GALLERY_ITEMS } from '../../data/rateCards';
-import { PhotoGalleryItem, ServiceCategory } from '../../types';
+import { PhotoGalleryItem } from '../../types';
 import { useBooking } from '../../contexts/BookingContext';
-import { Sparkles, Maximize2, X, Calendar, Camera, MapPin, ArrowUpRight } from 'lucide-react';
+import { Maximize2, X, Calendar, Camera, ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export const PhotoGallery: React.FC = () => {
@@ -10,47 +10,60 @@ export const PhotoGallery: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [activePhoto, setActivePhoto] = useState<PhotoGalleryItem | null>(null);
 
-  const filteredPhotos = selectedCategory === 'all'
-    ? PHOTO_GALLERY_ITEMS
-    : PHOTO_GALLERY_ITEMS.filter((p) => p.category === selectedCategory);
+  const filteredPhotos =
+    selectedCategory === 'all'
+      ? PHOTO_GALLERY_ITEMS
+      : PHOTO_GALLERY_ITEMS.filter((p) => p.category === selectedCategory);
+
+  const categoryLabels: Record<string, string> = {
+    entourage: 'Grand Entourage',
+    mamma_mia: 'Mamma Mia Story',
+    aerial: 'Aerial Performance',
+    afterparty: 'Afterparty',
+    ballroom: 'Ballroom',
+  };
 
   return (
-    <section id="gallery" className="py-24 lg:py-32 bg-[#050508] relative border-t border-white/[0.08]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+    <section
+      id="gallery"
+      className="py-24 lg:py-32 bg-[#060508] relative border-t border-white/[0.06]"
+    >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900 border border-white/10 text-xs font-mono tracking-wider text-zinc-300">
-              <Camera className="w-3.5 h-3.5 text-brand-crimson" />
-              <span className="uppercase font-semibold">Photo Archive</span>
+            <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.24em] text-champagne-300">
+              <Camera className="w-3.5 h-3.5 text-champagne-400" />
+              <span>Captured Live Moments</span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-luxury tracking-tight">
-              Capturing Every Electric Second
+            <h2 className="font-editorial text-4xl sm:text-5xl font-semibold text-[#f8f4ee] tracking-tight leading-tight">
+              Stills Straight From{' '}
+              <span className="italic font-normal gold-text-gradient">Our Live Shows</span>
             </h2>
 
-            <p className="text-zinc-300 text-sm max-w-xl">
-              From colorful carnival dancers to royal wedding ballrooms and corporate stages in Abuja. High-resolution imagery of what you can expect on your big day.
+            <p className="text-zinc-400 text-sm max-w-xl leading-relaxed">
+              Every photograph below is captured directly from real iDez performances — no stock
+              photos, no staging. Just real costumes, lighting, and energy.
             </p>
           </div>
 
           {/* Filter Pills */}
           <div className="flex flex-wrap gap-2">
             {[
-              { id: 'all', label: 'All Photos' },
-              { id: 'wedding', label: 'Weddings' },
-              { id: 'corporate', label: 'Corporate' },
-              { id: 'performers', label: 'Performers & Cultural' },
-              { id: 'training', label: 'Studio' },
+              { id: 'all', label: 'All Stills' },
+              { id: 'entourage', label: 'Grand Entourage' },
+              { id: 'mamma_mia', label: 'Mamma Mia' },
+              { id: 'aerial', label: 'Aerial' },
+              { id: 'afterparty', label: 'Afterparty' },
             ].map((f) => (
               <button
                 key={f.id}
                 onClick={() => setSelectedCategory(f.id)}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                   selectedCategory === f.id
-                    ? 'bg-gradient-to-r from-brand-crimson to-rose-600 text-white shadow-lg shadow-brand-crimson/25 scale-105'
-                    : 'bg-zinc-900/60 text-zinc-400 hover:text-white border border-white/[0.06]'
+                    ? 'bg-[#ed1b35] text-white shadow-md shadow-[#ed1b35]/25'
+                    : 'bg-white/[0.04] text-zinc-400 hover:text-white border border-white/[0.08]'
                 }`}
               >
                 {f.label}
@@ -59,112 +72,110 @@ export const PhotoGallery: React.FC = () => {
           </div>
         </div>
 
-        {/* Masonry / Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Editorial Portrait-Friendly Masonry Grid */}
+        <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
           {filteredPhotos.map((item) => (
             <motion.div
               layout
               key={item.id}
               onClick={() => setActivePhoto(item)}
-              className="bento-card relative aspect-[4/3] cursor-pointer group shadow-xl"
+              className="break-inside-avoid velvet-card relative cursor-pointer group"
             >
-              <img
-                src={item.imageUrl}
-                alt={item.title}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 brightness-95"
-              />
-              
-              {/* Vignette Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent opacity-85 group-hover:opacity-95 transition-opacity" />
+              <div className={`relative overflow-hidden bg-black ${item.featured ? 'aspect-[4/5]' : 'aspect-[4/4]'}`}>
+                <img
+                  src={item.imageUrl}
+                  alt={item.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
 
-              {/* View Trigger Chip */}
-              <div className="absolute top-4 right-4 p-2.5 rounded-full bg-black/60 backdrop-blur-md text-white opacity-0 group-hover:opacity-100 transition-opacity border border-white/10 shadow-lg">
-                <Maximize2 className="w-3.5 h-3.5" />
-              </div>
+                {/* Expand Icon */}
+                <div className="absolute top-3.5 right-3.5 p-2 rounded-full bg-black/60 backdrop-blur-md text-white opacity-0 group-hover:opacity-100 transition-opacity border border-white/15">
+                  <Maximize2 className="w-3.5 h-3.5" />
+                </div>
 
-              {/* Location Tag */}
-              <div className="absolute top-4 left-4 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-mono text-zinc-300 border border-white/10 flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-brand-crimson" />
-                <span>Abuja Stage</span>
-              </div>
-
-              {/* Bottom Caption */}
-              <div className="absolute bottom-5 left-5 right-5 space-y-1.5">
-                <span className="text-[9px] uppercase font-mono font-bold text-amber-400 tracking-widest block">
-                  {item.category}
-                </span>
-
-                <h4 className="text-base font-bold text-white font-luxury leading-tight group-hover:text-rose-200 transition-colors">
-                  {item.title}
-                </h4>
-
-                <p className="text-xs text-zinc-300 line-clamp-1">
-                  {item.caption}
-                </p>
+                {/* Caption */}
+                <div className="absolute bottom-4 left-4 right-4 space-y-1">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-champagne-300 block">
+                    {categoryLabels[item.category] || item.category}
+                  </span>
+                  <h4 className="font-editorial text-xl font-semibold text-white leading-tight">
+                    {item.title}
+                  </h4>
+                  <p className="text-xs text-zinc-300 line-clamp-2 leading-relaxed">
+                    {item.caption}
+                  </p>
+                </div>
               </div>
             </motion.div>
           ))}
         </div>
 
-        {/* Gallery Footer Note */}
-        <div className="mt-10 p-5 rounded-2xl bg-zinc-950/60 border border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400 backdrop-blur-md">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span>Regularly updated with new live performance footage from Abuja, Lagos, and beyond.</span>
-          </div>
-
-          <button 
+        {/* Bottom CTA Strip */}
+        <div className="mt-10 p-5 rounded-2xl bg-white/[0.02] border border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
+          <span>
+            Want to add custom costumes, themed wardrobe, or specialty props for your celebration?
+            We quote them clearly to match your vision.
+          </span>
+          <button
             onClick={() => openWizardWithService()}
-            className="text-brand-crimson hover:underline font-bold font-mono uppercase tracking-wider flex items-center gap-1"
+            className="text-champagne-200 hover:text-white font-semibold uppercase tracking-wider font-mono flex items-center gap-1 shrink-0"
           >
-            <span>Lock down your event date</span>
+            <span>Book Your Date</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
-
       </div>
 
       {/* Lightbox Modal */}
       <AnimatePresence>
         {activePhoto && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/95 backdrop-blur-2xl animate-fadeIn">
-            <motion.div 
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/92 backdrop-blur-2xl"
+            onClick={() => setActivePhoto(null)}
+          >
+            <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="relative max-w-4xl w-full glass-luxury-card rounded-3xl overflow-hidden border border-white/20 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-3xl w-full velvet-card border border-champagne-400/25 overflow-hidden shadow-2xl"
             >
               <button
                 onClick={() => setActivePhoto(null)}
-                className="absolute top-4 right-4 z-10 p-2.5 rounded-full bg-black/70 text-white hover:bg-black transition-colors border border-white/10"
+                className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/75 text-white hover:bg-black border border-white/15 transition-colors"
+                aria-label="Close lightbox"
               >
                 <X className="w-4 h-4" />
               </button>
 
-              <div className="relative aspect-[16/10] bg-black">
+              <div className="relative bg-black flex items-center justify-center max-h-[68vh]">
                 <img
                   src={activePhoto.imageUrl}
                   alt={activePhoto.title}
-                  className="w-full h-full object-contain"
+                  className="max-h-[68vh] w-auto object-contain"
                 />
               </div>
 
-              <div className="p-6 bg-zinc-950/95 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-white/10">
+              <div className="p-5 sm:p-6 bg-[#0e0b12] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-white/10">
                 <div>
-                  <span className="text-[10px] font-mono font-bold uppercase text-brand-gold tracking-widest">
-                    {activePhoto.category} SHOWCASE
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-champagne-300">
+                    {categoryLabels[activePhoto.category] || activePhoto.category}
                   </span>
-                  <h3 className="text-lg font-bold text-white font-luxury">{activePhoto.title}</h3>
+                  <h3 className="font-editorial text-2xl font-semibold text-white mt-0.5">
+                    {activePhoto.title}
+                  </h3>
                   <p className="text-xs text-zinc-300 mt-1">{activePhoto.caption}</p>
                 </div>
 
                 <button
                   onClick={() => {
-                    const cat = activePhoto.category;
+                    const { linkedServiceId, linkedServiceCategory } = activePhoto;
                     setActivePhoto(null);
-                    openWizardWithService(undefined, cat);
+                    openWizardWithService(linkedServiceId, linkedServiceCategory);
                   }}
-                  className="btn-shimmer px-6 py-2.5 rounded-full bg-gradient-to-r from-brand-crimson to-rose-600 text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-brand-crimson/30 flex items-center gap-2 shrink-0"
+                  className="px-5 py-2.5 rounded-full bg-[#ed1b35] hover:bg-[#f42b44] text-white text-xs font-semibold uppercase tracking-wider shadow-lg shadow-[#ed1b35]/30 flex items-center gap-2 shrink-0"
                 >
                   <Calendar className="w-3.5 h-3.5" /> Book This Style
                 </button>
@@ -173,7 +184,6 @@ export const PhotoGallery: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
-
     </section>
   );
 };

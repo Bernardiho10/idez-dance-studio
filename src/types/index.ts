@@ -1,10 +1,18 @@
 // Core Types for iDez Entertainment Booking System
 
-export type ServiceCategory = 
-  | 'corporate' 
-  | 'wedding' 
-  | 'training' 
+export type ServiceCategory =
+  | 'wedding'
+  | 'corporate'
+  | 'training'
   | 'performers';
+
+export type MediaCategory =
+  | 'all'
+  | 'entourage'
+  | 'mamma_mia'
+  | 'afterparty'
+  | 'aerial'
+  | 'ballroom';
 
 export interface ServiceItem {
   id: string;
@@ -13,12 +21,31 @@ export interface ServiceItem {
   subtitle?: string;
   startingPrice: number;
   priceFormatted: string;
-  priceNote?: string; // e.g. "From ₦1,500,000" or "₦180k - ₦350k"
+  priceNote?: string;
   description: string;
   idealFor?: string[];
   includes?: string[];
   durationMinutes?: number;
   highlight?: boolean;
+  previewImage?: string;
+}
+
+export interface SignatureProduction {
+  id: string;
+  indexLabel: string; // "01", "02", "03", "04"
+  title: string;
+  shortTitle: string;
+  tagline: string;
+  description: string;
+  storylinePoints: string[];
+  officialRateNote: string;
+  linkedServiceId: string;
+  linkedCategory: ServiceCategory;
+  videoUrl: string;
+  videoStartSeconds?: number;
+  posterImage: string;
+  stills: { url: string; caption: string }[];
+  mediaCategory: MediaCategory;
 }
 
 export interface CreativeDirectionOption {
@@ -36,20 +63,20 @@ export interface BookingFormState {
   // Step 1: Package Selection
   selectedCategory: ServiceCategory;
   selectedServiceId: string | null;
-  
+
   // Step 2: Date & Slot
   selectedDate: string | null; // YYYY-MM-DD
-  selectedSlot: string | null; // e.g. "14:00 - 16:00"
-  
+  selectedSlot: string | null;
+
   // Step 3: Customization & Logistics
   creativeDirection: 'none' | 'lite' | 'full';
   eventLocation: 'abuja' | 'outside_abuja';
   eventCity?: string;
   performerCount?: number;
-  isRushDelivery?: boolean; // if event within 7 days (20-50% rush fee)
+  isRushDelivery?: boolean;
   rushFeePercentage: number;
   specialRequirements?: string;
-  
+
   // Step 4: Client Info
   fullName: string;
   email: string;
@@ -57,7 +84,7 @@ export interface BookingFormState {
   organizationOrCouple?: string;
   notes?: string;
   createAccount?: boolean;
-  
+
   // Step 5: Payment
   paymentChoice: PaymentChoice;
 }
@@ -75,7 +102,7 @@ export interface BookingPriceCalculation {
 
 export interface BookingRecord {
   id: string;
-  bookingCode: string; // e.g. IDEZ-2026-7841
+  bookingCode: string;
   createdAt: string;
   serviceCategory: ServiceCategory;
   serviceTitle: string;
@@ -96,6 +123,7 @@ export interface BookingRecord {
   organizationOrCouple?: string;
   notes?: string;
   paystackReference?: string;
+  emailDispatched?: boolean;
 }
 
 export interface AppNotification {
@@ -111,10 +139,14 @@ export interface AppNotification {
 export interface VideoShowcaseItem {
   id: string;
   title: string;
-  category: ServiceCategory | 'all';
+  subtitle: string;
+  category: MediaCategory;
+  linkedServiceId: string;
+  linkedServiceCategory: ServiceCategory;
   duration: string;
   thumbnail: string;
-  videoUrl: string; // Embed or mp4 URL
+  videoUrl: string;
+  startAtSeconds?: number;
   description: string;
   highlights: string[];
 }
@@ -122,7 +154,10 @@ export interface VideoShowcaseItem {
 export interface PhotoGalleryItem {
   id: string;
   title: string;
-  category: ServiceCategory;
+  category: MediaCategory;
+  linkedServiceCategory: ServiceCategory;
+  linkedServiceId: string;
   imageUrl: string;
   caption: string;
+  featured?: boolean;
 }

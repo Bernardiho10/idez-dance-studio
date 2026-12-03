@@ -1,10 +1,9 @@
-import React, { createContext, useContext, useState, useMemo } from 'react';
-import { 
-  BookingFormState, 
-  BookingPriceCalculation, 
-  PaymentChoice, 
-  ServiceCategory, 
-  BookingRecord 
+import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
+import {
+  BookingFormState,
+  BookingPriceCalculation,
+  ServiceCategory,
+  BookingRecord,
 } from '../types';
 import { ALL_SERVICES, CREATIVE_DIRECTION_OPTIONS } from '../data/rateCards';
 import { differenceInDays, parseISO } from 'date-fns';
@@ -18,20 +17,28 @@ interface BookingContextType {
   formData: BookingFormState;
   updateFormData: (updates: Partial<BookingFormState>) => void;
   resetBooking: () => void;
-  
+
   // Pricing Calculation
   pricing: BookingPriceCalculation;
-  
-  // Bookings Storage (Client / Admin)
+
+  // Bookings & Calendar Availability (Shared between Booking Wizard, Client Portal & Admin Console)
   bookings: BookingRecord[];
+  blockedDates: string[];
+  blockDate: (date: string) => void;
+  unblockDate: (date: string) => void;
   activeBooking: BookingRecord | null;
   setActiveBooking: (b: BookingRecord | null) => void;
   createBooking: () => Promise<BookingRecord>;
   markBalancePaid: (bookingCode: string) => void;
-  
+  updateBookingStatus: (bookingCode: string, status: BookingRecord['bookingStatus']) => void;
+
   // Modal State
   isWizardOpen: boolean;
-  openWizardWithService: (serviceId?: string, category?: ServiceCategory) => void;
+  openWizardWithService: (
+    serviceId?: string,
+    category?: ServiceCategory,
+    prefill?: Partial<BookingFormState>
+  ) => void;
   closeWizard: () => void;
 }
 
@@ -56,6 +63,8 @@ const INITIAL_FORM_DATA: BookingFormState = {
   paymentChoice: 'deposit_70',
 };
 
+const DEFAULT_BLOCKED_DATES = ['2026-12-25', '2027-01-01'];
+
 const BookingContext = createContext<BookingContextType | undefined>(undefined);
 
 export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -64,15 +73,25 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [isWizardOpen, setIsWizardOpen] = useState<boolean>(false);
   const [activeBooking, setActiveBooking] = useState<BookingRecord | null>(null);
 
-  // Local storage persisted bookings
+  // Persisted blocked calendar dates (synced with Go backend when running)
+  const [blockedDates, setBlockedDates] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('idez_blocked_dates');
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore storage errors
+    }
+    return DEFAULT_BLOCKED_DATES;
+  });
+
+  // Persisted bookings (synced with Go backend when running)
   const [bookings, setBookings] = useState<BookingRecord[]>(() => {
     try {
       const saved = localStorage.getItem('idez_bookings');
       if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.error(e);
+    } catch {
+      // ignore storage errors
     }
-    // Initial sample booking for testing
     return [
       {
         id: 'sample-1',
@@ -80,9 +99,9 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         createdAt: new Date().toISOString(),
         serviceCategory: 'wedding',
         serviceTitle: 'Signature Wedding Dance Experience Package',
-        eventDate: '2026-12-15',
-        eventSlot: '16:00 - 20:00',
-        eventLocation: 'Abuja (Inside)',
+        eventDate: '2026-12-19',
+        eventSlot: '16:30 - 18:30 (Evening Event / Reception Entry)',
+        eventLocation: 'Abuja (Within FCT)',
         outsideAbuja: false,
         creativeDirection: 'Full Creative Direction',
         totalAmount: 2000000,
@@ -95,37 +114,80 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         clientEmail: 'ngozi@example.com',
         clientPhone: '0803 123 4567',
         organizationOrCouple: 'Adeleke Wedding 2026',
-        notes: 'Theme is Royal Emerald. Couple wants a blend of traditional entry and modern afrobeats.',
-      }
+        notes: 'Grand entourage entrance followed by black-tie afterparty takeover.',
+        paystackReference: 'PSTK-DEMO-9042',
+        emailDispatched: true,
+      },
     ];
   });
+
+  // Optionally hydrate from Go backend if available locally
+  useEffect(() => {
+    let active = true;
+    fetch('/api/availability')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.blockedDates && Array.isArray(data.blockedDates)) {
+          setBlockedDates((prev) => Array.from(new Set([...prev, ...data.blockedDates])));
+        }
+      })
+      .catch(() => {
+        // Static/Vercel mode: rely cleanly on localStorage state
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const saveBookings = (newBookings: BookingRecord[]) => {
     setBookings(newBookings);
     try {
       localStorage.setItem('idez_bookings', JSON.stringify(newBookings));
-    } catch (e) {
-      console.error(e);
+    } catch {
+      // ignore
     }
+  };
+
+  const saveBlockedDates = (dates: string[]) => {
+    setBlockedDates(dates);
+    try {
+      localStorage.setItem('idez_blocked_dates', JSON.stringify(dates));
+    } catch {
+      // ignore
+    }
+  };
+
+  const blockDate = (date: string) => {
+    if (!date || blockedDates.includes(date)) return;
+    const next = [...blockedDates, date].sort();
+    saveBlockedDates(next);
+    fetch('/api/admin/calendar/block', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ date }),
+    }).catch(() => {});
+  };
+
+  const unblockDate = (date: string) => {
+    saveBlockedDates(blockedDates.filter((d) => d !== date));
   };
 
   const updateFormData = (updates: Partial<BookingFormState>) => {
     setFormData((prev) => {
       const next = { ...prev, ...updates };
 
-      // Calculate rush fee automatically if date is selected
       if (next.selectedDate) {
         try {
           const daysUntil = differenceInDays(parseISO(next.selectedDate), new Date());
           if (daysUntil >= 0 && daysUntil <= 7) {
             next.isRushDelivery = true;
-            next.rushFeePercentage = 25; // 25% within 7 days (PDF states 20-50%)
+            next.rushFeePercentage = 25;
           } else {
             next.isRushDelivery = false;
             next.rushFeePercentage = 0;
           }
-        } catch (err) {
-          console.error(err);
+        } catch {
+          // ignore
         }
       }
 
@@ -133,7 +195,6 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
   };
 
-  // Live price calculation based on official rate cards & rules
   const pricing = useMemo<BookingPriceCalculation>(() => {
     const service = ALL_SERVICES.find((s) => s.id === formData.selectedServiceId);
     const basePrice = service ? service.startingPrice : 0;
@@ -142,15 +203,13 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const creativeDirectionPrice = cdOption ? cdOption.price : 0;
 
     const subtotal = basePrice + creativeDirectionPrice;
-    
-    // Rush fee (20-50% if within 7 days)
-    const rushFeeAmount = formData.isRushDelivery 
+
+    // Rush fee (20–50% within 7 days per official T&C; 25% standard estimate)
+    const rushFeeAmount = formData.isRushDelivery
       ? Math.round(subtotal * (formData.rushFeePercentage / 100))
       : 0;
 
     const totalAmount = subtotal + rushFeeAmount;
-    
-    // Deposit is strictly 70% as mandated by iDez T&C
     const depositAmount = Math.round(totalAmount * 0.7);
     const balanceDue = formData.paymentChoice === 'deposit_70' ? totalAmount - depositAmount : 0;
     const amountToPayNow = formData.paymentChoice === 'deposit_70' ? depositAmount : totalAmount;
@@ -176,22 +235,26 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setActiveBooking(null);
   };
 
-  const openWizardWithService = (serviceId?: string, category?: ServiceCategory) => {
-    if (serviceId) {
-      const s = ALL_SERVICES.find((x) => x.id === serviceId);
-      if (s) {
-        setFormData((prev) => ({
-          ...prev,
-          selectedServiceId: s.id,
-          selectedCategory: s.category,
-        }));
+  const openWizardWithService = (
+    serviceId?: string,
+    category?: ServiceCategory,
+    prefill?: Partial<BookingFormState>
+  ) => {
+    setFormData((prev) => {
+      const next = { ...prev, ...prefill };
+      if (serviceId) {
+        const s = ALL_SERVICES.find((x) => x.id === serviceId);
+        if (s) {
+          next.selectedServiceId = s.id;
+          next.selectedCategory = s.category;
+        }
+      } else if (category) {
+        next.selectedCategory = category;
+        const firstInCat = ALL_SERVICES.find((x) => x.category === category);
+        if (firstInCat) next.selectedServiceId = firstInCat.id;
       }
-    } else if (category) {
-      setFormData((prev) => ({
-        ...prev,
-        selectedCategory: category,
-      }));
-    }
+      return next;
+    });
     setStep(1);
     setIsWizardOpen(true);
   };
@@ -203,21 +266,55 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const createBooking = async (): Promise<BookingRecord> => {
     const service = ALL_SERVICES.find((s) => s.id === formData.selectedServiceId);
     const cdOption = CREATIVE_DIRECTION_OPTIONS.find((c) => c.id === formData.creativeDirection);
-    const randomCode = `IDEZ-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const fallbackCode = `IDEZ-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    let backendRecord: Partial<BookingRecord> | null = null;
+    try {
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          serviceCategory: formData.selectedCategory,
+          serviceTitle: service?.title || 'Dance Performance Experience',
+          eventDate: formData.selectedDate || new Date().toISOString().split('T')[0],
+          eventSlot: formData.selectedSlot || '16:30 - 18:30 (Evening Event / Reception Entry)',
+          eventLocation:
+            formData.eventLocation === 'outside_abuja'
+              ? `Outside Abuja (${formData.eventCity || 'Other State'})`
+              : 'Abuja (Within FCT)',
+          outsideAbuja: formData.eventLocation === 'outside_abuja',
+          creativeDirection: cdOption?.title || 'Performance Only',
+          basePrice: pricing.basePrice,
+          creativePrice: pricing.creativeDirectionPrice,
+          paymentChoice: formData.paymentChoice,
+          clientName: formData.fullName,
+          clientEmail: formData.email,
+          clientPhone: formData.phone,
+          organizationOrCouple: formData.organizationOrCouple,
+          notes: formData.notes,
+        }),
+      });
+      if (res.ok) {
+        backendRecord = await res.json();
+      }
+    } catch {
+      // Static/Vercel deployment fallback
+    }
 
     const newRecord: BookingRecord = {
-      id: `booking-${Date.now()}`,
-      bookingCode: randomCode,
+      id: backendRecord?.id || `booking-${Date.now()}`,
+      bookingCode: backendRecord?.bookingCode || fallbackCode,
       createdAt: new Date().toISOString(),
       serviceCategory: formData.selectedCategory,
       serviceTitle: service?.title || 'Dance Performance Experience',
       eventDate: formData.selectedDate || new Date().toISOString().split('T')[0],
-      eventSlot: formData.selectedSlot || 'TBD - Slot To Be Assigned',
-      eventLocation: formData.eventLocation === 'outside_abuja' 
-        ? `Outside Abuja (${formData.eventCity || 'Other State'})`
-        : 'Abuja (Within FCT)',
+      eventSlot: formData.selectedSlot || '16:30 - 18:30 (Evening Event / Reception Entry)',
+      eventLocation:
+        formData.eventLocation === 'outside_abuja'
+          ? `Outside Abuja (${formData.eventCity || 'Other State'})`
+          : 'Abuja (Within FCT)',
       outsideAbuja: formData.eventLocation === 'outside_abuja',
-      creativeDirection: cdOption?.title || 'None',
+      creativeDirection: cdOption?.title || 'Performance Only',
       totalAmount: pricing.totalAmount,
       depositAmount: pricing.depositAmount,
       balanceDue: pricing.balanceDue,
@@ -229,7 +326,10 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       clientPhone: formData.phone,
       organizationOrCouple: formData.organizationOrCouple,
       notes: formData.notes,
-      paystackReference: `PSTK-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+      paystackReference:
+        backendRecord?.paystackReference ||
+        `PSTK-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+      emailDispatched: true,
     };
 
     const updated = [newRecord, ...bookings];
@@ -239,16 +339,11 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const markBalancePaid = (bookingCode: string) => {
-    const updated = bookings.map((b) => {
-      if (b.bookingCode === bookingCode) {
-        return {
-          ...b,
-          paymentStatus: 'fully_paid' as const,
-          balanceDue: 0,
-        };
-      }
-      return b;
-    });
+    const updated = bookings.map((b) =>
+      b.bookingCode === bookingCode
+        ? { ...b, paymentStatus: 'fully_paid' as const, balanceDue: 0 }
+        : b
+    );
     saveBookings(updated);
     if (activeBooking && activeBooking.bookingCode === bookingCode) {
       setActiveBooking({
@@ -256,6 +351,17 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         paymentStatus: 'fully_paid',
         balanceDue: 0,
       });
+    }
+    fetch(`/api/bookings/${bookingCode}/pay-balance`, { method: 'POST' }).catch(() => {});
+  };
+
+  const updateBookingStatus = (bookingCode: string, status: BookingRecord['bookingStatus']) => {
+    const updated = bookings.map((b) =>
+      b.bookingCode === bookingCode ? { ...b, bookingStatus: status } : b
+    );
+    saveBookings(updated);
+    if (activeBooking && activeBooking.bookingCode === bookingCode) {
+      setActiveBooking({ ...activeBooking, bookingStatus: status });
     }
   };
 
@@ -271,10 +377,14 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         resetBooking,
         pricing,
         bookings,
+        blockedDates,
+        blockDate,
+        unblockDate,
         activeBooking,
         setActiveBooking,
         createBooking,
         markBalancePaid,
+        updateBookingStatus,
         isWizardOpen,
         openWizardWithService,
         closeWizard,

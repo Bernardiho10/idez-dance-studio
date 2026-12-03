@@ -40,9 +40,9 @@ export const RateCardsSection: React.FC = () => {
   return (
     <section
       id="rates"
-      className="py-24 lg:py-32 bg-[#060508] relative border-t border-white/[0.06]"
+      className="cv-auto py-20 sm:py-24 lg:py-32 bg-[#060508] relative border-t border-white/[0.06]"
     >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto space-y-4 mb-14">
           <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.24em] text-champagne-300">

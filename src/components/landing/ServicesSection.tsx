@@ -8,6 +8,7 @@ import {
   CREATIVE_DIRECTION_OPTIONS,
 } from '../../data/rateCards';
 import { Check, ArrowRight, Sparkles, Users, Award, Music, Compass } from 'lucide-react';
+import { ResponsiveImage } from '../common/ResponsiveImage';
 
 export const ServicesSection: React.FC = () => {
   const { openWizardWithService } = useBooking();
@@ -22,9 +23,9 @@ export const ServicesSection: React.FC = () => {
   return (
     <section
       id="services"
-      className="py-24 lg:py-32 bg-[#09070d] relative border-t border-white/[0.06]"
+      className="cv-auto py-20 sm:py-24 lg:py-32 bg-[#09070d] relative border-t border-white/[0.06]"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
           <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.24em] text-champagne-300">
@@ -48,9 +49,10 @@ export const ServicesSection: React.FC = () => {
           {/* 1. Signature Wedding Package + Entourage & Afterparty (8 cols) */}
           <div className="lg:col-span-8 velvet-card p-6 sm:p-9 flex flex-col justify-between relative group">
             <div className="absolute inset-0 bg-gradient-to-r from-[#0a080f] via-[#0e0b14]/92 to-[#0a080f]/60 z-10 pointer-events-none" />
-            <img
+            <ResponsiveImage
               src="/media/stills/entourage-queen.jpg"
               alt="Signature Wedding Dance Experience"
+              sizes="(max-width: 1024px) 50vw, 400px"
               className="absolute right-0 top-0 w-1/2 h-full object-cover object-top opacity-35 group-hover:scale-105 transition-transform duration-700 pointer-events-none"
             />
 

@@ -6,22 +6,35 @@
   html {
     background-color: #060508;
     color: #f8f4ee;
+    scroll-padding-top: 5rem;
   }
 
   body {
     background-color: #060508;
     color: #f8f4ee;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     overflow-x: hidden;
   }
-  
+
   h1, h2, .font-editorial {
-    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   }
 
   h3, h4, .font-luxury {
-    font-family: 'Cinzel', 'Cormorant Garamond', serif;
+    font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
   }
+
+  /* Accessible WCAG 2.1 AA keyboard focus ring */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #f3d98b;
+    outline-offset: 2px;
+  }
+}
+
+/* Defer layout/paint of offscreen sections for instant mobile rendering */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }
 
 /* Refined minimal scrollbar */
@@ -43,30 +56,30 @@
 /* Luxury surface primitives */
 .velvet-card {
   position: relative;
-  background: linear-gradient(165deg, rgba(22, 18, 28, 0.78) 0%, rgba(10, 8, 14, 0.94) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(243, 217, 139, 0.12);
+  background: linear-gradient(165deg, rgba(22, 18, 28, 0.82) 0%, rgba(10, 8, 14, 0.95) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(243, 217, 139, 0.13);
   border-radius: 24px;
   overflow: hidden;
-  transition: border-color 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+  transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
   box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
 }
 
 .velvet-card:hover {
-  border-color: rgba(212, 175, 55, 0.32);
-  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 0.9), 0 0 36px -14px rgba(237, 27, 53, 0.22);
+  border-color: rgba(212, 175, 55, 0.34);
+  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 0.9), 0 0 36px -14px rgba(237, 27, 53, 0.2);
 }
 
 .bento-card {
   position: relative;
-  background: linear-gradient(165deg, rgba(20, 16, 26, 0.8) 0%, rgba(9, 7, 13, 0.95) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: linear-gradient(165deg, rgba(20, 16, 26, 0.82) 0%, rgba(9, 7, 13, 0.95) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 24px;
   overflow: hidden;
-  transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+  transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
 }
 
@@ -76,14 +89,14 @@
 }
 
 .glass-panel {
-  background: rgba(12, 10, 16, 0.92);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  background: rgba(12, 10, 16, 0.94);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   border: 1px solid rgba(243, 217, 139, 0.14);
 }
 
 .glass-card {
-  background: rgba(18, 14, 24, 0.72);
+  background: rgba(18, 14, 24, 0.76);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -102,12 +115,6 @@
   -webkit-text-fill-color: transparent;
 }
 
-/* Fine hairline gold divider */
-.gold-hairline {
-  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.35) 50%, transparent 100%);
-  height: 1px;
-}
-
 /* Specular shimmer sweep */
 .btn-shimmer {
   position: relative;
@@ -117,16 +124,16 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.26) 50%, transparent 80%);
   transform: translateX(-120%);
-  animation: shimmer 3.6s ease-in-out infinite;
+  animation: shimmer 3.8s ease-in-out infinite;
 }
 
 /* Subtle architectural grid background */
 .bg-luxury-grid {
   background-image:
-    linear-gradient(to right, rgba(212, 175, 55, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(212, 175, 55, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(212, 175, 55, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.035) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 80% 60% at 50% 25%, #000 50%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 25%, #000 50%, transparent 100%);
@@ -137,5 +144,14 @@
   .btn-shimmer::after,
   .animate-float-slow {
     animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .velvet-card,
+  .bento-card,
+  .glass-panel,
+  .glass-card {
+    border: 1px solid CanvasText;
   }
 }

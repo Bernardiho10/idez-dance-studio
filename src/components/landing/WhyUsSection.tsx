@@ -1,13 +1,14 @@
 import React from 'react';
 import { useBooking } from '../../contexts/BookingContext';
 import { CheckCircle2, Shield, HeartHandshake, MapPin, Sparkles, ArrowRight } from 'lucide-react';
+import { ResponsiveImage } from '../common/ResponsiveImage';
 
 export const WhyUsSection: React.FC = () => {
   const { openWizardWithService } = useBooking();
 
   return (
-    <section className="py-24 lg:py-32 bg-[#09070d] relative border-t border-white/[0.06]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="cv-auto py-20 sm:py-24 lg:py-32 bg-[#09070d] relative border-t border-white/[0.06]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto space-y-4 mb-16">
           <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.24em] text-champagne-300">
@@ -81,9 +82,10 @@ export const WhyUsSection: React.FC = () => {
 
         {/* Closing Editorial CTA */}
         <div className="mt-14 velvet-card p-8 sm:p-11 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
-          <img
+          <ResponsiveImage
             src="/media/stills/ballroom-drapery.jpg"
             alt="Ballroom chandeliers"
+            sizes="100vw"
             className="absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none"
           />
           <div className="relative z-10 space-y-2 text-center md:text-left">

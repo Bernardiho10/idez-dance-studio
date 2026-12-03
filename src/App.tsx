@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import { AuthProvider } from './contexts/AuthContext';
 import { BookingProvider } from './contexts/BookingContext';
 import { NotificationProvider } from './contexts/NotificationContext';
@@ -6,8 +6,6 @@ import { LogoPreloader } from './components/three/LogoPreloader';
 import { Navbar } from './components/common/Navbar';
 import { MarqueeBanner } from './components/common/MarqueeBanner';
 import { Footer } from './components/common/Footer';
-import { TermsModal } from './components/common/TermsModal';
-import { NotificationDrawer } from './components/common/NotificationDrawer';
 import { HeroSection } from './components/landing/HeroSection';
 import { SignatureShowsSection } from './components/landing/SignatureShowsSection';
 import { VideoShowcase } from './components/landing/VideoShowcase';
@@ -15,9 +13,23 @@ import { PhotoGallery } from './components/landing/PhotoGallery';
 import { ServicesSection } from './components/landing/ServicesSection';
 import { RateCardsSection } from './components/landing/RateCardsSection';
 import { WhyUsSection } from './components/landing/WhyUsSection';
-import { BookingWizard } from './components/booking/BookingWizard';
-import { ClientPortalModal } from './components/portal/ClientPortalModal';
-import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
+
+// Lazy-load interactive overlays so initial 2G/3G bundle stays lean & fast
+const TermsModal = lazy(() =>
+  import('./components/common/TermsModal').then((m) => ({ default: m.TermsModal }))
+);
+const NotificationDrawer = lazy(() =>
+  import('./components/common/NotificationDrawer').then((m) => ({ default: m.NotificationDrawer }))
+);
+const BookingWizard = lazy(() =>
+  import('./components/booking/BookingWizard').then((m) => ({ default: m.BookingWizard }))
+);
+const ClientPortalModal = lazy(() =>
+  import('./components/portal/ClientPortalModal').then((m) => ({ default: m.ClientPortalModal }))
+);
+const AdminDashboardModal = lazy(() =>
+  import('./components/admin/AdminDashboardModal').then((m) => ({ default: m.AdminDashboardModal }))
+);
 
 export const AppContent: React.FC = () => {
   const [isTermsOpen, setIsTermsOpen] = useState(false);
@@ -39,16 +51,16 @@ export const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#060508] text-[#f8f4ee] flex flex-col font-sans selection:bg-[#ed1b35] selection:text-white">
-      {/* Three.js Logo Preloader Curtain */}
+      {/* Adaptive Logo Preloader Curtain */}
       {showPreloader && (
         <LogoPreloader key={preloaderKey} onComplete={() => setShowPreloader(false)} />
       )}
 
-      {/* Top Navigation */}
+      {/* Clean Full-Width Architectural Header */}
       <Navbar onOpenTerms={() => setIsTermsOpen(true)} />
 
-      {/* Main Page Content */}
-      <main className="flex-1">
+      {/* Main Content Landmark */}
+      <main id="main-content" className="flex-1">
         <HeroSection onWatchReelClick={scrollToVideos} />
         <MarqueeBanner />
         <SignatureShowsSection />
@@ -62,12 +74,14 @@ export const AppContent: React.FC = () => {
       {/* Footer */}
       <Footer onOpenTerms={() => setIsTermsOpen(true)} onReplayIntro={handleReplayIntro} />
 
-      {/* Modals & Drawers */}
-      <TermsModal isOpen={isTermsOpen} onClose={() => setIsTermsOpen(false)} />
-      <NotificationDrawer />
-      <BookingWizard />
-      <ClientPortalModal />
-      <AdminDashboardModal />
+      {/* Lazy-Loaded Modals & Drawers */}
+      <Suspense fallback={null}>
+        <TermsModal isOpen={isTermsOpen} onClose={() => setIsTermsOpen(false)} />
+        <NotificationDrawer />
+        <BookingWizard />
+        <ClientPortalModal />
+        <AdminDashboardModal />
+      </Suspense>
     </div>
   );
 };
